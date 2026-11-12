@@ -13,8 +13,11 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
+import numpy as np
+
 from scholarlens.config import Settings, get_settings
 from scholarlens.ingest.schema import Unit
+from scholarlens.retrieve.aliases import AliasMatcher
 from scholarlens.retrieve.fusion import reserve_per_group, rrf
 from scholarlens.retrieve.store import MODALITIES, Hit, IndexStore, index_text
 from scholarlens.utils import get_logger, metrics
@@ -49,6 +52,7 @@ class Retriever:
         self.store = store or IndexStore(self.s.p.index_dir / index_name, self.s.retrieval.vector_backend)
         if not self.store.exists():
             raise FileNotFoundError(f"index not found at {self.store.path}; run `make ingest` first")
+        self.aliases = AliasMatcher(self.store.manifest.get("aliases", {}))
 
     # ------------------------------------------------------------- per modality
     def _modality_lists(
@@ -93,11 +97,21 @@ class Retriever:
         t0 = time.perf_counter()
         qvec = get_text_encoder(self.s).encode_query(query) if cfg.mode in ("dense", "hybrid") else None
 
+        mentioned = self.aliases.match(query) if cfg.paper_boost else []
         per_mod_fused: dict[str, list[str]] = {}
         debug_lists: dict[str, list[str]] = {}
         for m in mods:
             allow = self.store.filter_ids(m, filters.paper_ids, filters.year_min, filters.year_max)
             lists = self._modality_lists(query, m, allow, qvec, cfg)
+            if mentioned:
+                # extra ranked lists restricted to the papers named in the query (soft boost)
+                boost_allow = self.store.filter_ids(m, mentioned) or set()
+                if allow is not None:
+                    boost_allow &= allow
+                if boost_allow:
+                    boost_cfg = cfg.model_copy(update={"figure_mode": "description"})
+                    for name, lst in self._modality_lists(query, m, boost_allow, qvec, boost_cfg).items():
+                        lists[f"boost:{name}"] = lst
             debug_lists.update({k: v[:10] for k, v in lists.items()})
             fused = rrf(list(lists.values()), k=cfg.rrf_k)
             per_mod_fused[m] = [d for d, _ in fused]
@@ -116,6 +130,10 @@ class Retriever:
         t1 = time.perf_counter()
         if cfg.rerank and units:
             scores = get_reranker(self.s).score(query, [_rerank_text(u) for u in units])
+            if mentioned:
+                scores = scores + np.array(
+                    [cfg.paper_boost_logit * (u.paper_id in mentioned) for u in units], np.float32
+                )
             ranked = sorted(zip(candidates, scores.tolist(), strict=True), key=lambda kv: -kv[1])
             source = "rerank"
         else:
@@ -139,6 +157,7 @@ class Retriever:
             candidates=[d for d, _ in ranked],
             debug={
                 "modalities": mods,
+                "mentioned_papers": mentioned,
                 "mode": cfg.mode,
                 "figure_mode": cfg.figure_mode,
                 "rerank": cfg.rerank,

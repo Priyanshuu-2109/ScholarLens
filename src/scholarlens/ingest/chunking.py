@@ -167,13 +167,21 @@ def figure_units(paper: ParsedPaper, descriptions: dict[str, str] | None = None)
     return units
 
 
+def clean_markdown(md: str) -> str:
+    """Undo PyMuPDF markdown styling noise: '8_._30' -> '8.30', bold markers, <br> line breaks."""
+    md = re.sub(r"_\._", ".", md)
+    md = md.replace("**", "").replace("<br>", " / ")
+    md = re.sub(r"(?<=\d)_(?=\d)", "", md)
+    return re.sub(r"[ \t]+", " ", md)
+
+
 def table_units(
     paper: ParsedPaper, summaries: dict[str, str] | None = None, max_md_words: int = 350
 ) -> list[Unit]:
     summaries = summaries or {}
     units = []
     for i, b in enumerate(paper.tables(), 1):
-        md = (b.markdown or "").strip()
+        md = clean_markdown((b.markdown or "").strip())
         if b.text and md.startswith(b.text):
             md = md[len(b.text) :].strip()  # docling markdown repeats the caption
         md_words = md.split(" ")

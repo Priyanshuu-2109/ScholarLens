@@ -1,58 +1,60 @@
 # Corpus: open-access arXiv papers. PDFs are downloaded to data/pdfs/ (never committed).
 # Topic: diffusion models + few-shot segmentation. IDs verified against the arXiv API.
+# `aliases` are curated common names (e.g. CFG, LDM) used to boost retrieval when a query names a paper;
+# more aliases are derived automatically from titles/abstracts at index time (retrieve/aliases.py).
 topic: diffusion models and few-shot segmentation
 papers:
-  - {id: "1907.05600", year: 2019, topic: diffusion_models, title: "Generative Modeling by Estimating Gradients of the Data Distribution"}
+  - {id: "1907.05600", year: 2019, topic: diffusion_models, title: "Generative Modeling by Estimating Gradients of the Data Distribution", aliases: ["NCSN", "score matching with Langevin dynamics"]}
   - {id: "2006.11239", year: 2020, topic: diffusion_models, title: "Denoising Diffusion Probabilistic Models"}
   - {id: "2010.02502", year: 2020, topic: diffusion_models, title: "Denoising Diffusion Implicit Models"}
-  - {id: "2011.13456", year: 2020, topic: diffusion_models, title: "Score-Based Generative Modeling through Stochastic Differential Equations"}
-  - {id: "2102.09672", year: 2021, topic: diffusion_models, title: "Improved Denoising Diffusion Probabilistic Models"}
-  - {id: "2104.07636", year: 2021, topic: diffusion_models, title: "Image Super-Resolution via Iterative Refinement"}
-  - {id: "2105.05233", year: 2021, topic: diffusion_models, title: "Diffusion Models Beat GANs on Image Synthesis"}
-  - {id: "2106.15282", year: 2021, topic: diffusion_models, title: "Cascaded Diffusion Models for High Fidelity Image Generation"}
+  - {id: "2011.13456", year: 2020, topic: diffusion_models, title: "Score-Based Generative Modeling through Stochastic Differential Equations", aliases: ["Score SDE", "score-based SDE"]}
+  - {id: "2102.09672", year: 2021, topic: diffusion_models, title: "Improved Denoising Diffusion Probabilistic Models", aliases: ["Improved DDPM", "iDDPM"]}
+  - {id: "2104.07636", year: 2021, topic: diffusion_models, title: "Image Super-Resolution via Iterative Refinement", aliases: ["SR3"]}
+  - {id: "2105.05233", year: 2021, topic: diffusion_models, title: "Diffusion Models Beat GANs on Image Synthesis", aliases: ["ADM", "guided diffusion", "classifier guidance"]}
+  - {id: "2106.15282", year: 2021, topic: diffusion_models, title: "Cascaded Diffusion Models for High Fidelity Image Generation", aliases: ["CDM", "cascaded diffusion"]}
   - {id: "2107.00630", year: 2021, topic: diffusion_models, title: "Variational Diffusion Models"}
   - {id: "2108.01073", year: 2021, topic: diffusion_models, title: "SDEdit: Guided Image Synthesis and Editing with Stochastic Differential Equations"}
-  - {id: "2111.05826", year: 2021, topic: diffusion_models, title: "Palette: Image-to-Image Diffusion Models"}
+  - {id: "2111.05826", year: 2021, topic: diffusion_models, title: "Palette: Image-to-Image Diffusion Models", aliases: ["Palette"]}
   - {id: "2112.10741", year: 2021, topic: diffusion_models, title: "GLIDE: Towards Photorealistic Image Generation and Editing with Text-Guided Diffusion Models"}
-  - {id: "2112.10752", year: 2021, topic: diffusion_models, title: "High-Resolution Image Synthesis with Latent Diffusion Models"}
+  - {id: "2112.10752", year: 2021, topic: diffusion_models, title: "High-Resolution Image Synthesis with Latent Diffusion Models", aliases: ["LDM", "latent diffusion", "Stable Diffusion"]}
   - {id: "2201.09865", year: 2022, topic: diffusion_models, title: "RePaint: Inpainting using Denoising Diffusion Probabilistic Models"}
-  - {id: "2202.00512", year: 2022, topic: diffusion_models, title: "Progressive Distillation for Fast Sampling of Diffusion Models"}
-  - {id: "2204.06125", year: 2022, topic: diffusion_models, title: "Hierarchical Text-Conditional Image Generation with CLIP Latents"}
-  - {id: "2205.11487", year: 2022, topic: diffusion_models, title: "Photorealistic Text-to-Image Diffusion Models with Deep Language Understanding"}
-  - {id: "2206.00364", year: 2022, topic: diffusion_models, title: "Elucidating the Design Space of Diffusion-Based Generative Models"}
+  - {id: "2202.00512", year: 2022, topic: diffusion_models, title: "Progressive Distillation for Fast Sampling of Diffusion Models", aliases: ["progressive distillation"]}
+  - {id: "2204.06125", year: 2022, topic: diffusion_models, title: "Hierarchical Text-Conditional Image Generation with CLIP Latents", aliases: ["DALL-E 2", "DALL·E 2", "unCLIP"]}
+  - {id: "2205.11487", year: 2022, topic: diffusion_models, title: "Photorealistic Text-to-Image Diffusion Models with Deep Language Understanding", aliases: ["Imagen"]}
+  - {id: "2206.00364", year: 2022, topic: diffusion_models, title: "Elucidating the Design Space of Diffusion-Based Generative Models", aliases: ["EDM"]}
   - {id: "2206.00927", year: 2022, topic: diffusion_models, title: "DPM-Solver: A Fast ODE Solver for Diffusion Probabilistic Model Sampling in Around 10 Steps"}
-  - {id: "2207.12598", year: 2022, topic: diffusion_models, title: "Classifier-Free Diffusion Guidance"}
-  - {id: "2208.01618", year: 2022, topic: diffusion_models, title: "An Image is Worth One Word: Personalizing Text-to-Image Generation using Textual Inversion"}
-  - {id: "2208.01626", year: 2022, topic: diffusion_models, title: "Prompt-to-Prompt Image Editing with Cross Attention Control"}
+  - {id: "2207.12598", year: 2022, topic: diffusion_models, title: "Classifier-Free Diffusion Guidance", aliases: ["CFG", "classifier-free guidance"]}
+  - {id: "2208.01618", year: 2022, topic: diffusion_models, title: "An Image is Worth One Word: Personalizing Text-to-Image Generation using Textual Inversion", aliases: ["Textual Inversion"]}
+  - {id: "2208.01626", year: 2022, topic: diffusion_models, title: "Prompt-to-Prompt Image Editing with Cross Attention Control", aliases: ["Prompt-to-Prompt", "P2P"]}
   - {id: "2208.12242", year: 2022, topic: diffusion_models, title: "DreamBooth: Fine Tuning Text-to-Image Diffusion Models for Subject-Driven Generation"}
-  - {id: "2209.03003", year: 2022, topic: diffusion_models, title: "Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow"}
-  - {id: "2210.02747", year: 2022, topic: diffusion_models, title: "Flow Matching for Generative Modeling"}
-  - {id: "2212.09748", year: 2022, topic: diffusion_models, title: "Scalable Diffusion Models with Transformers"}
-  - {id: "2302.05543", year: 2023, topic: diffusion_models, title: "Adding Conditional Control to Text-to-Image Diffusion Models"}
-  - {id: "2303.01469", year: 2023, topic: diffusion_models, title: "Consistency Models"}
+  - {id: "2209.03003", year: 2022, topic: diffusion_models, title: "Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow", aliases: ["Rectified Flow", "InstaFlow"]}
+  - {id: "2210.02747", year: 2022, topic: diffusion_models, title: "Flow Matching for Generative Modeling", aliases: ["Flow Matching"]}
+  - {id: "2212.09748", year: 2022, topic: diffusion_models, title: "Scalable Diffusion Models with Transformers", aliases: ["DiT"]}
+  - {id: "2302.05543", year: 2023, topic: diffusion_models, title: "Adding Conditional Control to Text-to-Image Diffusion Models", aliases: ["ControlNet"]}
+  - {id: "2303.01469", year: 2023, topic: diffusion_models, title: "Consistency Models", aliases: ["consistency models", "consistency distillation"]}
   - {id: "2307.01952", year: 2023, topic: diffusion_models, title: "SDXL: Improving Latent Diffusion Models for High-Resolution Image Synthesis"}
   - {id: "2112.00390", year: 2021, topic: diffusion_segmentation, title: "SegDiff: Image Segmentation with Diffusion Probabilistic Models"}
-  - {id: "2112.03126", year: 2021, topic: diffusion_segmentation, title: "Label-Efficient Semantic Segmentation with Diffusion Models"}
-  - {id: "2303.04803", year: 2023, topic: diffusion_segmentation, title: "Open-Vocabulary Panoptic Segmentation with Text-to-Image Diffusion Models"}
+  - {id: "2112.03126", year: 2021, topic: diffusion_segmentation, title: "Label-Efficient Semantic Segmentation with Diffusion Models", aliases: ["DDPM-Seg"]}
+  - {id: "2303.04803", year: 2023, topic: diffusion_segmentation, title: "Open-Vocabulary Panoptic Segmentation with Text-to-Image Diffusion Models", aliases: ["ODISE"]}
   - {id: "2303.11681", year: 2023, topic: diffusion_segmentation, title: "DiffuMask: Synthesizing Images with Pixel-level Annotations for Semantic Segmentation Using Diffusion Models"}
-  - {id: "1709.03410", year: 2017, topic: few_shot_segmentation, title: "One-Shot Learning for Semantic Segmentation"}
+  - {id: "1709.03410", year: 2017, topic: few_shot_segmentation, title: "One-Shot Learning for Semantic Segmentation", aliases: ["OSLSM"]}
   - {id: "1810.09091", year: 2018, topic: few_shot_segmentation, title: "SG-One: Similarity Guidance Network for One-Shot Semantic Segmentation"}
   - {id: "1903.02351", year: 2019, topic: few_shot_segmentation, title: "CANet: Class-Agnostic Segmentation Networks with Iterative Refinement and Attentive Few-Shot Learning"}
   - {id: "1908.06391", year: 2019, topic: few_shot_segmentation, title: "PANet: Few-Shot Image Semantic Segmentation with Prototype Alignment"}
-  - {id: "2008.01449", year: 2020, topic: few_shot_segmentation, title: "Prior Guided Feature Enrichment Network for Few-Shot Segmentation"}
-  - {id: "2010.05210", year: 2020, topic: few_shot_segmentation, title: "Generalized Few-shot Semantic Segmentation"}
-  - {id: "2012.06166", year: 2020, topic: few_shot_segmentation, title: "Few-Shot Segmentation Without Meta-Learning: A Good Transductive Inference Is All You Need?"}
+  - {id: "2008.01449", year: 2020, topic: few_shot_segmentation, title: "Prior Guided Feature Enrichment Network for Few-Shot Segmentation", aliases: ["PFENet"]}
+  - {id: "2010.05210", year: 2020, topic: few_shot_segmentation, title: "Generalized Few-shot Semantic Segmentation", aliases: ["GFS-Seg"]}
+  - {id: "2012.06166", year: 2020, topic: few_shot_segmentation, title: "Few-Shot Segmentation Without Meta-Learning: A Good Transductive Inference Is All You Need?", aliases: ["RePRI"]}
   - {id: "2103.15402", year: 2021, topic: few_shot_segmentation, title: "Mining Latent Classes for Few-shot Segmentation"}
-  - {id: "2104.01538", year: 2021, topic: few_shot_segmentation, title: "Hypercorrelation Squeeze for Few-Shot Segmentation"}
+  - {id: "2104.01538", year: 2021, topic: few_shot_segmentation, title: "Hypercorrelation Squeeze for Few-Shot Segmentation", aliases: ["HSNet"]}
   - {id: "2104.01893", year: 2021, topic: few_shot_segmentation, title: "Adaptive Prototype Learning and Allocation for Few-Shot Segmentation"}
   - {id: "2106.02320", year: 2021, topic: few_shot_segmentation, title: "Few-Shot Segmentation via Cycle-Consistent Transformer"}
-  - {id: "2203.15712", year: 2022, topic: few_shot_segmentation, title: "Integrative Few-Shot Learning for Classification and Segmentation"}
+  - {id: "2203.15712", year: 2022, topic: few_shot_segmentation, title: "Integrative Few-Shot Learning for Classification and Segmentation", aliases: ["iFSL", "ASNet"]}
   - {id: "2207.08549", year: 2022, topic: few_shot_segmentation, title: "Dense Cross-Query-and-Support Attention Weighted Mask Aggregation for Few-Shot Segmentation"}
   - {id: "2207.10866", year: 2022, topic: few_shot_segmentation, title: "Cost Aggregation with 4D Convolutional Swin Transformer for Few-Shot Segmentation"}
-  - {id: "2207.11549", year: 2022, topic: few_shot_segmentation, title: "Self-Support Few-Shot Semantic Segmentation"}
-  - {id: "2212.02499", year: 2022, topic: few_shot_segmentation, title: "Images Speak in Images: A Generalist Painter for In-Context Visual Learning"}
+  - {id: "2207.11549", year: 2022, topic: few_shot_segmentation, title: "Self-Support Few-Shot Semantic Segmentation", aliases: ["SSP"]}
+  - {id: "2212.02499", year: 2022, topic: few_shot_segmentation, title: "Images Speak in Images: A Generalist Painter for In-Context Visual Learning", aliases: ["Painter"]}
   - {id: "2303.14652", year: 2023, topic: few_shot_segmentation, title: "Hierarchical Dense Correlation Distillation for Few-Shot Segmentation"}
-  - {id: "2304.02643", year: 2023, topic: few_shot_segmentation, title: "Segment Anything"}
+  - {id: "2304.02643", year: 2023, topic: few_shot_segmentation, title: "Segment Anything", aliases: ["Segment Anything"]}
   - {id: "2304.03284", year: 2023, topic: few_shot_segmentation, title: "SegGPT: Segmenting Everything In Context"}
-  - {id: "2305.03048", year: 2023, topic: few_shot_segmentation, title: "Personalize Segment Anything Model with One Shot"}
+  - {id: "2305.03048", year: 2023, topic: few_shot_segmentation, title: "Personalize Segment Anything Model with One Shot", aliases: ["PerSAM", "PerSAM-F"]}
   - {id: "2305.13310", year: 2023, topic: few_shot_segmentation, title: "Matcher: Segment Anything with One Shot Using All-Purpose Feature Matching"}

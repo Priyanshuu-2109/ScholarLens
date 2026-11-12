@@ -136,7 +136,13 @@ class Reranker:
     def score(self, query: str, docs: list[str], batch: int = 16) -> np.ndarray:
         if not docs:
             return np.zeros(0, np.float32)
-        return np.asarray(self.model.predict([(query, d) for d in docs], batch_size=batch), dtype=np.float32)
+        import torch
+
+        # raw logits: the default sigmoid saturates (~0.99) for most on-topic passages
+        scores = self.model.predict(
+            [(query, d) for d in docs], batch_size=batch, activation_fn=torch.nn.Identity()
+        )
+        return np.asarray(scores, dtype=np.float32)
 
 
 _lock = threading.Lock()

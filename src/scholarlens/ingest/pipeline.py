@@ -121,8 +121,12 @@ def embed_and_index(s: Settings, units: list[Unit], index_name: str) -> IndexSto
     image_vecs = None
     if figs:
         image_vecs = get_image_encoder(s).encode_images([s.p.parsed_dir / u.image_path for u in figs])  # type: ignore[operator]
+    from scholarlens.retrieve.aliases import build_aliases
+
+    curated = {pid: m.get("aliases", []) for pid, m in corpus_meta(s).items() if m.get("aliases")}
     manifest = {
         "index_name": index_name,
+        "aliases": build_aliases(units, curated),
         "models": s.models.model_dump(),
         "vlm_model": s.llm.vlm_model,
         "chunking": {"size": s.ingest.chunk_size, "overlap": s.ingest.chunk_overlap},
@@ -180,12 +184,15 @@ def run_ingest(
     return report
 
 
-def rebuild_index_variant(s: Settings, index_name: str) -> IndexStore:
-    """Re-chunk already-parsed papers (e.g. chunk-size sweep) using cached enrichments only."""
+def rebuild_index_variant(s: Settings, index_name: str, use_descriptions: bool = True) -> IndexStore:
+    """Re-chunk already-parsed papers (e.g. chunk-size sweep) using cached enrichments only.
+
+    ``use_descriptions=False`` builds the caption-only figure index used by ablation (e).
+    """
     papers = [p for d in sorted(s.p.parsed_dir.iterdir()) if d.is_dir() and (p := load_parsed(s, d.name))]
     all_figs = [f for p in papers for f in p.figures()]
     all_tabs = [t for p in papers for t in p.tables()]
-    descriptions = describe_figures(all_figs, s, None)
+    descriptions = describe_figures(all_figs, s, None) if use_descriptions else {}
     summaries = summarize_tables(all_tabs, s, None)
     units = build_units(s, papers, descriptions, summaries)
     return embed_and_index(s, units, index_name)

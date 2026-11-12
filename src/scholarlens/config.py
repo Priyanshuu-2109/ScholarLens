@@ -83,6 +83,8 @@ class RetrievalCfg(BaseModel):
     rrf_k: int = 60
     fuse_k: int = 30
     rerank: bool = True
+    paper_boost: bool = True
+    paper_boost_logit: float = 2.0
     top_n: int = 8
     min_per_modality: int = 1
 

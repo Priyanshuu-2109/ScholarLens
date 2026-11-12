@@ -59,7 +59,8 @@ class VectorIndex:
         if self._faiss is not None:
             scores, rows = self._faiss.search(q, k)
             return scores[0], rows[0]
-        sims = (self.vecs @ q[0]).astype(np.float32)
+        with np.errstate(all="ignore"):  # Accelerate BLAS raises spurious FP flags on macOS
+            sims = (self.vecs @ q[0]).astype(np.float32)
         if k < len(sims):
             part = np.argpartition(-sims, k - 1)[:k]
             rows = part[np.argsort(-sims[part], kind="stable")]

@@ -51,6 +51,8 @@ retrieval:
   rrf_k: 60
   fuse_k: 30                     # candidates passed to the reranker
   rerank: true
+  paper_boost: true              # boost papers named in the query (aliases: DDPM, PANet, CFG, ...)
+  paper_boost_logit: 2.0         # reranker-logit bonus for units of a paper named in the query
   top_n: 8                       # final contexts handed to the answerer
   min_per_modality: 1            # reserve slots for figures/tables when router asks for them
 
