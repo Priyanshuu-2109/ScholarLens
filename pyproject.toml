@@ -36,6 +36,8 @@ dependencies = [
   "mlflow-skinny>=2.18",
   "matplotlib>=3.9",
   "pandas>=2.2",
+  "sentencepiece>=0.2.3",
+  "protobuf>=7.36.2",
 ]
 
 [project.optional-dependencies]

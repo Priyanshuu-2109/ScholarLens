@@ -127,13 +127,22 @@ def _mention_snippets(paper: ParsedPaper, blk: Block, max_sents: int = 2) -> str
     return " ".join(out)
 
 
+def _label(fig_id: str | None, caption: str) -> str:
+    """'Fig.3: <caption>' unless the caption already starts with its own label."""
+    if not caption:
+        return fig_id or ""
+    if re.match(r"^\s*(fig(ure)?|table)\b", caption, re.I):
+        return caption
+    return f"{fig_id}: {caption}"
+
+
 def figure_units(paper: ParsedPaper, descriptions: dict[str, str] | None = None) -> list[Unit]:
     descriptions = descriptions or {}
     units = []
     for i, b in enumerate(paper.figures(), 1):
         desc = descriptions.get(b.id, "")
         mentions = _mention_snippets(paper, b)
-        parts = [f"{b.figure_id}: {b.text}" if b.text else (b.figure_id or "")]
+        parts = [_label(b.figure_id, b.text)]
         if desc:
             parts.append(f"Description: {desc}")
         if mentions:
@@ -164,12 +173,14 @@ def table_units(
     summaries = summaries or {}
     units = []
     for i, b in enumerate(paper.tables(), 1):
-        md = b.markdown or ""
+        md = (b.markdown or "").strip()
+        if b.text and md.startswith(b.text):
+            md = md[len(b.text) :].strip()  # docling markdown repeats the caption
         md_words = md.split(" ")
         md_trunc = md if len(md_words) <= max_md_words else " ".join(md_words[:max_md_words]) + " ..."
         summary = summaries.get(b.id, "")
         mentions = _mention_snippets(paper, b)
-        parts = [f"{b.figure_id}: {b.text}" if b.text else (b.figure_id or "")]
+        parts = [_label(b.figure_id, b.text)]
         if summary:
             parts.append(f"Summary: {summary}")
         parts.append(md_trunc)

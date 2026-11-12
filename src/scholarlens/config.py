@@ -75,6 +75,7 @@ def _all_modalities() -> list[Modality]:
 
 class RetrievalCfg(BaseModel):
     mode: Literal["dense", "bm25", "hybrid"] = "hybrid"
+    vector_backend: Literal["numpy", "faiss"] = "numpy"
     modalities: list[Modality] = Field(default_factory=_all_modalities)
     figure_mode: Literal["description", "image", "both"] = "both"
     bm25_k: int = 30
@@ -87,7 +88,7 @@ class RetrievalCfg(BaseModel):
 
 
 class AgentCfg(BaseModel):
-    verifier: Literal["nli", "llm", "none"] = "nli"
+    verifier: Literal["nli", "llm", "hybrid", "none"] = "hybrid"
     faithfulness_threshold: float = 0.6
     max_retries: int = 2
     max_subquestions: int = 3

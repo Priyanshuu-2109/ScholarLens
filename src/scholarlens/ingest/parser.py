@@ -28,9 +28,11 @@ from scholarlens.utils import get_logger, sha256_file
 
 log = get_logger(__name__)
 
-FIG_CAP_RE = re.compile(r"^\s*(?:Figure|Fig\.?)\s*(\d+)\s*[:.|]", re.I)
-TAB_CAP_RE = re.compile(r"^\s*Table\s*(\d+)\s*[:.|]", re.I)
-MENTION_RE = re.compile(r"\b(Fig(?:ure)?s?\.?|Tab(?:le)?s?\.?)\s*(\d+)((?:\s*(?:,|and|&|-|–)\s*\d+)*)", re.I)
+FIG_CAP_RE = re.compile(r"^\s*(?:Figure|Fig\.?)\s*([A-Z]?\d+)\s*[:.|]", re.I)
+TAB_CAP_RE = re.compile(r"^\s*Table\s*([A-Z]?\d+)\s*[:.|]", re.I)
+MENTION_RE = re.compile(
+    r"\b(Fig(?:ure)?s?\.?|Tab(?:le)?s?\.?)\s*([A-Z]?\d+)\b((?:\s*(?:,|and|&|-|–)\s*\d+\b)*)", re.I
+)
 REFS_HEADER_RE = re.compile(r"^\s*(?:\d+\.?\s*)?(references|bibliography)\s*$", re.I)
 SKIP_LABELS = {"page_header", "page_footer", "footnote", "document_index"}
 MIN_FIG_AREA = 1500.0  # pt^2; drops icons/logos
@@ -46,7 +48,7 @@ def find_mentions(text: str) -> list[str]:
     for m in MENTION_RE.finditer(text):
         kind, first, rest = m.group(1), m.group(2), m.group(3) or ""
         nums = [first, *re.findall(r"\d+", rest)]
-        if "-" in rest or "–" in rest:
+        if ("-" in rest or "–" in rest) and nums[0].isdigit():
             lo, hi = int(nums[0]), int(nums[-1])
             if 0 < hi - lo < 10:
                 nums = [str(n) for n in range(lo, hi + 1)]
@@ -379,6 +381,8 @@ def parse_pdf(
         if id(it) in consumed:
             continue
         if it.label in ("section_header", "title"):
+            if len(re.sub(r"[^A-Za-z]", "", it.text)) < 4:
+                continue  # pseudo-code tokens ("end", "for") mis-detected as headers
             if REFS_HEADER_RE.match(it.text):
                 in_refs = True
                 continue

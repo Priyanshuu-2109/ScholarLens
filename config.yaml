@@ -18,7 +18,7 @@ ingest:
   chunk_overlap: 50              # words of overlap between consecutive chunks
   min_chunk_words: 25
   vlm_captions: true
-  vlm_max_side: 1024             # downscale figure crops before sending to the VLM
+  vlm_max_side: 768              # downscale figure crops before sending to the VLM (~600 vision tokens)
   table_summaries: true
   embed_batch_size: 32
 
@@ -43,6 +43,7 @@ llm:
 
 retrieval:
   mode: hybrid                   # dense | bm25 | hybrid
+  vector_backend: numpy          # numpy | faiss  (exact IP search; see docs/decisions.md)
   modalities: [text, figure, table]
   figure_mode: both              # description | image | both
   bm25_k: 30
@@ -54,7 +55,7 @@ retrieval:
   min_per_modality: 1            # reserve slots for figures/tables when router asks for them
 
 agent:
-  verifier: nli                  # nli | llm | none
+  verifier: hybrid               # nli | llm | hybrid | none
   faithfulness_threshold: 0.6
   max_retries: 2
   max_subquestions: 3
