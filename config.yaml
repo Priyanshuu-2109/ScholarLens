@@ -1,0 +1,77 @@
+# ScholarLens configuration. Every value can be overridden with env vars:
+#   SCHOLARLENS_<SECTION>__<KEY>=value   e.g. SCHOLARLENS_RETRIEVAL__MODE=dense
+# Convenience aliases: LLM_BACKEND, LLM_BASE_URL, LLM_MODEL, LLM_API_KEY.
+
+paths:
+  data_dir: data
+  pdf_dir: data/pdfs
+  parsed_dir: data/parsed        # per-paper JSON blocks + figure crops
+  index_dir: data/index          # FAISS, BM25, SQLite
+  cache_dir: data/cache          # VLM caption cache (keyed by image hash)
+  traces_dir: data/traces        # JSON run traces
+  corpus_file: corpus.yaml
+
+ingest:
+  images_scale: 2.0              # render scale for figure/table crops
+  do_ocr: false                  # arXiv PDFs are born-digital
+  chunk_size: 300                # words per text chunk
+  chunk_overlap: 50              # words of overlap between consecutive chunks
+  min_chunk_words: 25
+  vlm_captions: true
+  vlm_max_side: 1024             # downscale figure crops before sending to the VLM
+  table_summaries: true
+  embed_batch_size: 32
+
+models:
+  text_embedding: BAAI/bge-small-en-v1.5
+  image_embedding: google/siglip-base-patch16-224
+  reranker: BAAI/bge-reranker-base
+  nli: cross-encoder/nli-deberta-v3-base
+  device: auto                   # auto|cpu|mps
+
+llm:
+  backend: ollama                # ollama | openai_compatible
+  base_url: http://localhost:11434
+  model: qwen2.5:7b-instruct
+  vlm_model: qwen2.5vl:3b
+  api_key: null
+  temperature: 0.0
+  num_ctx: 8192
+  max_tokens: 700
+  timeout_s: 300
+  keep_alive: 5m
+
+retrieval:
+  mode: hybrid                   # dense | bm25 | hybrid
+  modalities: [text, figure, table]
+  figure_mode: both              # description | image | both
+  bm25_k: 30
+  dense_k: 30
+  rrf_k: 60
+  fuse_k: 30                     # candidates passed to the reranker
+  rerank: true
+  top_n: 8                       # final contexts handed to the answerer
+  min_per_modality: 1            # reserve slots for figures/tables when router asks for them
+
+agent:
+  verifier: nli                  # nli | llm | none
+  faithfulness_threshold: 0.6
+  max_retries: 2
+  max_subquestions: 3
+  memory_turns: 4
+  nli_entail_threshold: 0.5
+
+api:
+  host: 0.0.0.0
+  port: 8000
+  ui_port: 7860
+  api_url: http://localhost:8000
+
+eval:
+  dataset: eval/dataset.jsonl
+  gold_subset: eval/gold_subset.jsonl
+  results_dir: eval/results
+  k_values: [1, 3, 5, 10]
+  mlflow_tracking_uri: file:./mlruns
+  experiment: scholarlens-eval
+  judge: llm                     # judge for RAGAS-style metrics

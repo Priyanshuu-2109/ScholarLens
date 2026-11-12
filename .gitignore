@@ -1,0 +1,20 @@
+# data & artifacts (never commit PDFs or indices)
+data/
+*.pdf
+mlruns/
+mlartifacts/
+eval/results/raw/
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+# misc
+.DS_Store
+.env
+.gradio/
