@@ -125,7 +125,7 @@ class Retriever:
         t_rerank = time.perf_counter() - t1
 
         group_of = {d: self.store.units[d].modality for d, _ in ranked}
-        reserve = {m: n for m, n in (min_per_modality or {}).items() if m in mods}
+        reserve: dict[str, int] = {str(m): n for m, n in (min_per_modality or {}).items() if m in mods}
         final = reserve_per_group(ranked, group_of, top_n, reserve)
         hits = [
             Hit(unit=self.store.units[d], score=float(sc), source=source, rank=i + 1)
