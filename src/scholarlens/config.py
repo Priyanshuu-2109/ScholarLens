@@ -69,9 +69,13 @@ class LLMCfg(BaseModel):
 Modality = Literal["text", "figure", "table"]
 
 
+def _all_modalities() -> list[Modality]:
+    return ["text", "figure", "table"]
+
+
 class RetrievalCfg(BaseModel):
     mode: Literal["dense", "bm25", "hybrid"] = "hybrid"
-    modalities: list[Modality] = Field(default_factory=lambda: ["text", "figure", "table"])
+    modalities: list[Modality] = Field(default_factory=_all_modalities)
     figure_mode: Literal["description", "image", "both"] = "both"
     bm25_k: int = 30
     dense_k: int = 30
