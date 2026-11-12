@@ -1,0 +1,44 @@
+name: Full evaluation (manual)
+
+# Runs the full benchmark against a hosted OpenAI-compatible LLM (GitHub runners have no GPU for
+# a local 7B model). Requires repository secrets LLM_BASE_URL, LLM_MODEL, LLM_API_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Stratified question limit (empty = all)"
+        required: false
+        default: ""
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      LLM_BACKEND: openai_compatible
+      LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+      LLM_MODEL: ${{ secrets.LLM_MODEL }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      SCHOLARLENS_MODELS__DEVICE: cpu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.11 && uv sync
+      - name: Download corpus and build index
+        run: |
+          uv run python scripts/download_corpus.py
+          uv run python scripts/build_index.py
+      - name: Evaluate
+        run: |
+          ARGS="--all"
+          if [ -n "${{ inputs.limit }}" ]; then ARGS="$ARGS --limit ${{ inputs.limit }} --tag ci"; fi
+          uv run python scripts/run_eval.py $ARGS
+          uv run python scripts/make_report.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: |
+            eval/results/
+            eval/report.md
+            docs/*.png
+            mlruns/
