@@ -1,0 +1,12 @@
+.venv
+data
+mlruns
+eval/results/raw
+.git
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.mypy_cache
+docs
+tests
+*.pdf

@@ -1,0 +1,60 @@
+# ScholarLens stack: API + UI (+ optional Prometheus/Grafana).
+# Ollama is an EXTERNAL dependency: run it on the host (`ollama serve`) so it can use Apple-silicon
+# Metal / a host GPU; containers reach it at host.docker.internal:11434.
+#
+#   docker compose -f deploy/docker-compose.yml up --build
+#   docker compose -f deploy/docker-compose.yml --profile monitoring up    # + prometheus/grafana
+
+x-common: &common
+  image: scholarlens:latest
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile
+  environment:
+    LLM_BACKEND: ${LLM_BACKEND:-ollama}
+    LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434}
+    LLM_MODEL: ${LLM_MODEL:-qwen2.5:7b-instruct}
+    LLM_API_KEY: ${LLM_API_KEY:-}
+    SCHOLARLENS_MODELS__DEVICE: cpu
+    SCHOLARLENS_API__API_URL: http://api:8000
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  volumes:
+    - ../data:/app/data                       # PDFs, parsed blocks, indices, caches
+    - hf-cache:/home/app/.cache/huggingface   # embedding / reranker / docling weights
+
+services:
+  api:
+    <<: *common
+    ports: ["8000:8000"]
+    restart: unless-stopped
+
+  ui:
+    <<: *common
+    command: ["python", "-m", "scholarlens.api.ui"]
+    ports: ["7860:7860"]
+    depends_on: [api]
+    restart: unless-stopped
+
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:v2.53.0
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+    depends_on: [api]
+
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana:11.1.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+
+volumes:
+  hf-cache:
