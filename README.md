@@ -145,19 +145,102 @@ To use a hosted or GPU-served model, set `LLM_BACKEND=openai_compatible LLM_BASE
 LLM_MODEL=…`. All settings are in [config.yaml](config.yaml) and can be overridden with environment
 variables (`SCHOLARLENS_SECTION__KEY`).
 
-## Repository map
+## Project structure
 
-| Path | What |
-|---|---|
-| `src/scholarlens/ingest` | parsing, linking, chunking, VLM enrichment, the index build |
-| `src/scholarlens/retrieve` | index store, encoders, fusion, aliases, retriever |
-| `src/scholarlens/agent` | LangGraph graph, prompts, citations, verifier, memory |
-| `src/scholarlens/api` | FastAPI app, Gradio UI |
-| `src/scholarlens/eval` | dataset generator, metrics, LLM judge, runners |
-| `eval/` | benchmark (170), gold subset (30), results, report, expected values |
-| `scripts/` | download, build_index, generate_dataset, run_eval, make_report, demo |
-| `deploy/` | Dockerfile, compose file, Prometheus, Grafana dashboards |
-| `docs/` | decisions log, agent graph, charts, [GPU run guide](docs/running_on_gpu.md) |
+```text
+ScholarLens/
+├── config.yaml                  # every setting (models, chunking, retrieval, agent, eval); env-overridable
+├── corpus.yaml                  # the 54 arXiv papers: id, year, topic, title, curated aliases
+├── Makefile                     # setup, download, ingest, serve, ui, test, smoke, lint, eval, docker
+├── pyproject.toml / uv.lock     # dependencies (uv), ruff, mypy and pytest config
+├── .env.example                 # LLM backend variables (Ollama or OpenAI-compatible)
+├── .pre-commit-config.yaml
+│
+├── src/scholarlens/
+│   ├── config.py                # Pydantic settings loaded from config.yaml + env overrides
+│   ├── llm.py                   # LLM client: Ollama / OpenAI-compatible, streaming, JSON mode
+│   ├── cli.py                   # command-line entry point
+│   ├── ingest/
+│   │   ├── parser.py            # Docling + PyMuPDF parsing, caption recovery, figure/table linking
+│   │   ├── chunking.py          # section-aware text chunks, figure and table units
+│   │   ├── enrich.py            # VLM figure descriptions (cached by image hash), table summaries
+│   │   ├── pipeline.py          # incremental ingest: parse -> chunk -> enrich -> embed -> index
+│   │   └── schema.py            # Block, ParsedPaper and Unit data models (+ citation tags)
+│   ├── retrieve/
+│   │   ├── store.py             # vector index (numpy / faiss), BM25, SQLite unit store
+│   │   ├── encoders.py          # bge-small text, SigLIP image, bge-reranker cross-encoder
+│   │   ├── fusion.py            # reciprocal rank fusion, per-modality reserved slots
+│   │   ├── aliases.py           # paper-name aliases ("the DDPM paper" -> arXiv id)
+│   │   └── retriever.py         # hybrid search + filters + rerank + paper boost
+│   ├── agent/
+│   │   ├── graph.py             # LangGraph: memory -> router -> decomposer -> retriever
+│   │   │                        #   -> answerer -> verifier -> (rewrite & retry | finalize)
+│   │   ├── prompts.py           # router, decomposer, answerer, rewrite and judge prompts
+│   │   ├── citations.py         # passage-number -> [paper, p.X, Fig.Y] conversion, claim splitting
+│   │   ├── verifier.py          # claim-level NLI + LLM-judge verification
+│   │   ├── memory.py            # conversation store for follow-up questions
+│   │   └── schemas.py           # route decisions, claim checks, verification results
+│   ├── api/
+│   │   ├── app.py               # FastAPI: /ask (JSON + SSE), /ingest, /sources/{id}, /health, /metrics
+│   │   └── ui.py                # Gradio UI with inline cited figures and retrieval trace
+│   ├── eval/
+│   │   ├── dataset.py           # benchmark generation, heuristics, LLM critic
+│   │   ├── metrics.py           # Recall@k, MRR, nDCG (source-level relevance)
+│   │   ├── judge.py             # RAGAS-style metrics with batched LLM-judge calls
+│   │   └── runner.py            # resumable retrieval/system runs, summaries, MLflow logging
+│   └── utils/
+│       ├── tracing.py           # per-node JSON trace spans
+│       └── metrics.py           # Prometheus histograms and counters
+│
+├── scripts/
+│   ├── download_corpus.py       # fetch the PDFs listed in corpus.yaml
+│   ├── build_index.py           # build the main index and ablation variants
+│   ├── generate_dataset.py      # generate the 170-question benchmark
+│   ├── topup_comparisons.py     # extra same-topic comparison questions
+│   ├── fix_aliases_in_dataset.py
+│   ├── run_eval.py              # retrieval ablations, system run, system ablations
+│   ├── make_report.py           # tables + charts -> eval/report.md, docs/*.png
+│   ├── log_results_to_mlflow.py # backfill results into MLflow
+│   └── demo.py
+│
+├── tests/                       # 49 unit tests + end-to-end smoke test
+│   ├── fixtures/make_fixtures.py  # generates synthetic PDFs (figure, table, equation) for CI
+│   └── test_*.py                # config, chunking, fusion, store, agent, API, eval metrics, smoke
+│
+├── eval/
+│   ├── dataset.jsonl            # 170-question benchmark
+│   ├── dataset_sources.jsonl    # same, with the source text each question came from
+│   ├── gold_subset.jsonl        # 30 reviewed items
+│   ├── generation_stats.json    # generation / filtering counts
+│   ├── expected.json            # expected values (marked † in the report)
+│   ├── report.md                # full evaluation report + failure analyses
+│   └── results/                 # one JSON summary per run (+ raw per-question rows)
+│
+├── deploy/
+│   ├── Dockerfile               # multi-stage build
+│   ├── docker-compose.yml       # api + ui (+ prometheus, grafana)
+│   ├── prometheus.yml
+│   ├── requirements.txt         # locked runtime requirements for the image
+│   └── grafana/                 # provisioned datasource + ScholarLens dashboard
+│
+├── docs/
+│   ├── decisions.md             # design decisions and trade-offs
+│   ├── agent_graph.mmd          # agent graph exported from LangGraph (Mermaid)
+│   ├── running_on_gpu.md        # running the evaluation on a GPU machine
+│   ├── demo.tape                # terminal demo script (VHS)
+│   └── *.png                    # charts generated by make_report.py
+│
+├── .github/workflows/
+│   ├── ci.yml                   # lint, mypy, unit + smoke tests, Docker build
+│   └── eval.yml                 # manual full evaluation against a hosted LLM
+│
+└── data/                        # created by make download / make ingest (gitignored)
+    ├── pdfs/                    # downloaded papers
+    ├── parsed/                  # per-paper blocks + figure/table crops
+    ├── cache/                   # VLM descriptions and embeddings, keyed by content hash
+    ├── index/                   # main index + ablation variants (BM25, vectors, units.sqlite)
+    └── traces/                  # JSON traces of agent runs
+```
 
 ## Limitations
 
