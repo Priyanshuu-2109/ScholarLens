@@ -110,7 +110,7 @@ class EvalCfg(BaseModel):
     gold_subset: Path = Path("eval/gold_subset.jsonl")
     results_dir: Path = Path("eval/results")
     k_values: list[int] = Field(default_factory=lambda: [1, 3, 5, 10])
-    mlflow_tracking_uri: str = "file:./mlruns"
+    mlflow_tracking_uri: str = "sqlite:///mlruns/mlflow.db"
     experiment: str = "scholarlens-eval"
     judge: Literal["llm"] = "llm"
 

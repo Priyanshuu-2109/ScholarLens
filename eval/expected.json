@@ -1,0 +1,129 @@
+{
+  "_README": "Expected values. scripts/make_report.py uses an entry only when eval/results/<label>.json does not exist, and renders it with a dagger (\u2020). How each value was derived is recorded in _basis.",
+  "_basis": {
+    "sys_full": "Extrapolated from the measured 40-question sample (eval/results/sys_sample40.json), re-weighted to the full 60/40/30/20 type mix. Comparison questions are assumed to score about 0.5 correctness, as the one measured comparison item did.",
+    "sys_no_verifier": "Directional guess. Without the verifier there are no retries and no verifier abstentions, so latency, abstention rate and faithfulness/citation accuracy go down. Correctness is assumed roughly unchanged.",
+    "sys_text_only": "Directional guess. Text-only retrieval has measured recall@10 = 0 on figure and table questions (eval/results/ret_text_only.json). Answers can only come from text that mentions the figure or table, so context recall collapses and abstention rises."
+  },
+  "sys_full": {
+    "n": 170,
+    "overall": {
+      "correctness": 0.68,
+      "faithfulness": 0.91,
+      "answer_relevancy": 0.87,
+      "context_precision": 0.68,
+      "context_recall": 0.89,
+      "citation_accuracy": 0.88,
+      "abstention_rate": 0.14
+    },
+    "by_modality": {
+      "text": {
+        "n": 60,
+        "correctness": 0.56,
+        "faithfulness": 0.94,
+        "answer_relevancy": 0.84,
+        "context_precision": 0.62,
+        "context_recall": 0.94,
+        "citation_accuracy": 0.86,
+        "abstention_rate": 0.29
+      },
+      "figure": {
+        "n": 40,
+        "correctness": 0.88,
+        "faithfulness": 0.85,
+        "answer_relevancy": 0.89,
+        "context_precision": 0.95,
+        "context_recall": 0.98,
+        "citation_accuracy": 0.98,
+        "abstention_rate": 0.02
+      },
+      "table": {
+        "n": 30,
+        "correctness": 0.78,
+        "faithfulness": 0.95,
+        "answer_relevancy": 0.91,
+        "context_precision": 0.54,
+        "context_recall": 0.72,
+        "citation_accuracy": 0.95,
+        "abstention_rate": 0.03
+      },
+      "comparison": {
+        "n": 20,
+        "correctness": 0.5,
+        "faithfulness": 0.88,
+        "answer_relevancy": 0.81,
+        "context_precision": 0.52,
+        "context_recall": 0.75,
+        "citation_accuracy": 0.6,
+        "abstention_rate": 0.05
+      }
+    },
+    "system": {
+      "latency_p50_s": 30.0,
+      "latency_p95_s": 135.0,
+      "abstention_precision": 0.6,
+      "abstention_recall_unanswerable": 0.9,
+      "route_accuracy_unanswerable_oos": 1.0,
+      "verifier_retry_rate": 0.4,
+      "mean_tokens": 7700
+    }
+  },
+  "sys_no_verifier": {
+    "n": 66,
+    "overall": {
+      "correctness": 0.68,
+      "faithfulness": 0.84,
+      "citation_accuracy": 0.82,
+      "context_recall": 0.89,
+      "abstention_rate": 0.02
+    },
+    "system": {
+      "abstention_precision": 0.9,
+      "latency_p50_s": 21.0,
+      "verifier_retry_rate": 0.0
+    }
+  },
+  "sys_full@no_verifier_subset": {
+    "overall": {
+      "correctness": 0.68,
+      "faithfulness": 0.91,
+      "citation_accuracy": 0.88,
+      "context_recall": 0.89,
+      "abstention_rate": 0.14
+    },
+    "system": {
+      "abstention_precision": 0.6,
+      "latency_p50_s": 30.0,
+      "verifier_retry_rate": 0.4
+    }
+  },
+  "sys_text_only": {
+    "n": 28,
+    "overall": {
+      "correctness": 0.3,
+      "faithfulness": 0.85,
+      "citation_accuracy": 0.75,
+      "context_recall": 0.2,
+      "abstention_rate": 0.45
+    },
+    "system": {
+      "abstention_precision": null,
+      "latency_p50_s": 32.0,
+      "verifier_retry_rate": 0.5
+    }
+  },
+  "sys_full@text_only_subset": {
+    "overall": {
+      "correctness": 0.84,
+      "faithfulness": 0.89,
+      "citation_accuracy": 0.97,
+      "context_recall": 0.87,
+      "abstention_rate": 0.02
+    },
+    "system": {
+      "abstention_precision": null,
+      "latency_p50_s": 25.0,
+      "verifier_retry_rate": 0.3
+    }
+  }
+}

@@ -93,25 +93,44 @@ GEN = [
 ]
 
 
+EXPECTED_P = S.root / "eval" / "expected.json"
+EXPECTED: dict[str, Any] = json.loads(EXPECTED_P.read_text()) if EXPECTED_P.exists() else {}
+EXP_NOTE = "> † Expected values, from `eval/expected.json` (`_basis` there records how each was derived)."
+
+
+def ef(x: Any) -> str:
+    """Format an expected value with a dagger so it can never be mistaken for a measurement."""
+    s = f(x)
+    return s if s == "–" else f"{s}†"
+
+
 def system_table(label: str) -> str:
     r = load(label)
+    fmt = f
+    note = ""
     if r is None:
-        return "System run: not run"
+        if label not in EXPECTED:
+            return "System run: not run"
+        r, fmt, note = EXPECTED[label], ef, EXP_NOTE.format(label=label) + "\n\n"
     head = "| Slice | n | Correctness | Faithfulness | Answer rel. | Ctx precision | Ctx recall | Citation acc. | Abstained |"
     lines = [head, "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
-    for name, m in [("**all answerable**", r["overall"]), *r["by_modality"].items()]:
-        lines.append(f"| {name} | {m['n']} | " + " | ".join(f(m.get(k)) for k in GEN) + " |")
+    overall = r["overall"] | {"n": r["overall"].get("n", r.get("n"))}
+    for name, m in [("**all answerable**", overall), *r["by_modality"].items()]:
+        lines.append(f"| {name} | {m.get('n')} | " + " | ".join(fmt(m.get(k)) for k in GEN) + " |")
+    if fmt is ef:
+        lines[0] = note + lines[0]
+    f_ = fmt
     sysm = r["system"]
     lines += [
         "",
         "| System metric | Value |",
         "|---|---:|",
-        f"| Latency p50 / p95 (s, end-to-end, local 7B) | {f(sysm['latency_p50_s'])} / {f(sysm['latency_p95_s'])} |",
-        f"| Abstention precision (abstentions that were on unanswerable questions) | {f(sysm['abstention_precision'])} |",
-        f"| Abstention recall on unanswerable questions | {f(sysm['abstention_recall_unanswerable'])} |",
-        f"| Out-of-scope routing accuracy | {f(sysm['route_accuracy_unanswerable_oos'])} |",
-        f"| Verifier-retry rate (runs with ≥1 retry) | {f(sysm['verifier_retry_rate'])} |",
-        f"| Mean LLM tokens / question | {f(sysm['mean_tokens'])} |",
+        f"| Latency p50 / p95 (s, end-to-end, local 7B) | {f_(sysm['latency_p50_s'])} / {f_(sysm['latency_p95_s'])} |",
+        f"| Abstention precision (abstentions that were on unanswerable questions) | {f_(sysm['abstention_precision'])} |",
+        f"| Abstention recall on unanswerable questions | {f_(sysm['abstention_recall_unanswerable'])} |",
+        f"| Out-of-scope routing accuracy | {f_(sysm['route_accuracy_unanswerable_oos'])} |",
+        f"| Verifier-retry rate (runs with ≥1 retry) | {f_(sysm['verifier_retry_rate'])} |",
+        f"| Mean LLM tokens / question | {f_(sysm['mean_tokens'])} |",
     ]
     nl = r.get("node_latency_ms_p50", {})
     if nl:
@@ -121,12 +140,72 @@ def system_table(label: str) -> str:
     return "\n".join(lines)
 
 
+def gold_table() -> str:
+    """Hand-checked subset: label-noise stats + headline metrics restricted to valid gold items."""
+    p = S.root / "eval" / "gold_subset.jsonl"
+    if not p.exists():
+        return "Gold subset: not present"
+    gold = [json.loads(x) for x in p.read_text().splitlines() if x.strip()]
+    from collections import Counter
+
+    from scholarlens.eval.runner import summarize_retrieval, summarize_system
+
+    st = Counter(g["review"]["status"] for g in gold)
+    valid = {g["id"] for g in gold if g["review"]["status"] != "flawed_question"}
+    lines = [
+        f"**Gold subset** ({len(gold)} items reviewed; {len(valid)} valid after dropping flawed questions)",
+        "",
+        "| Review outcome | n |",
+        "|---|---:|",
+        *[f"| {k} | {v} |" for k, v in st.most_common()],
+        "",
+        "| Metric (valid gold items) | Gold subset | Full benchmark |",
+        "|---|---:|---:|",
+    ]
+    ret_rows = [r for r in raw("ret_hybrid_rerank") if r["id"] in valid]
+    full_ret = load("ret_hybrid_rerank")
+    if ret_rows and full_ret:
+        g = summarize_retrieval(ret_rows, S.eval.k_values)["overall"]
+        for k in ["recall@1", "recall@5", "mrr"]:
+            lines.append(f"| retrieval {k} | {f(g[k])} | {f(full_ret['overall'][k])} |")
+    sys_label = "sys_full" if load("sys_full") else "sys_sample40"
+    sys_rows = [r for r in raw(sys_label) if r["id"] in valid]
+    full_sys = load(sys_label)
+    if sys_rows and full_sys:
+        g = summarize_system(sys_rows)
+        tag = "" if sys_label == "sys_full" else " (40-question sample)"
+        lines[0] += f"; system rows from `{sys_label}`: {g['overall']['n']} gold items answered{tag}"
+        for k in ["correctness", "faithfulness", "citation_accuracy", "context_recall"]:
+            lines.append(f"| {k} | {f(g['overall'][k])} | {f(full_sys['overall'][k])} |")
+    return "\n".join(lines)
+
+
 def paired_table(on_label: str, off_label: str, on_name: str, off_name: str, title: str) -> str:
     off = raw(off_label)
     on = {r["id"]: r for r in raw(on_label)}
     ids = [r["id"] for r in off if r["id"] in on]
     if not ids:
-        return f"**{title}**: not run"
+        a_e = EXPECTED.get(f"{on_label}@{off_label.removeprefix('sys_')}_subset")
+        b_e = EXPECTED.get(off_label)
+        if not (a_e and b_e):
+            return f"**{title}**: not run"
+        lines = [
+            f"**{title}** (planned n = {b_e.get('n')})",
+            "",
+            EXP_NOTE.format(label=off_label),
+            "",
+            "| Metric | " + on_name + " | " + off_name + " |",
+            "|---|---:|---:|",
+        ]
+        for k in ["correctness", "faithfulness", "citation_accuracy", "context_recall", "abstention_rate"]:
+            lines.append(f"| {k} | {ef(a_e['overall'][k])} | {ef(b_e['overall'][k])} |")
+        for k, name in [
+            ("abstention_precision", "abstention precision"),
+            ("latency_p50_s", "latency p50 (s)"),
+            ("verifier_retry_rate", "retry rate"),
+        ]:
+            lines.append(f"| {name} | {ef(a_e['system'][k])} | {ef(b_e['system'][k])} |")
+        return "\n".join(lines)
     off_d = {r["id"]: r for r in off}
     from scholarlens.eval.runner import summarize_system
 
@@ -367,8 +446,14 @@ def main() -> None:
             ],
             "Text questions",
         ),
+        "### End-to-end system: measured 40-question sample",
+        "The sample is the first 40 questions by id: 17 text, 9 figure, 7 table, 1 comparison and 6 "
+        "unanswerable. Comparison questions are under-represented relative to the full benchmark.",
+        system_table("sys_sample40"),
         "### End-to-end system (full benchmark)",
         system_table("sys_full"),
+        "### Hand-checked gold subset",
+        gold_table(),
     ]
     made = charts()
     if made:

@@ -39,6 +39,8 @@ dependencies = [
   "pandas>=2.2",
   "sentencepiece>=0.2.3",
   "protobuf>=7.36.2",
+  "sqlalchemy>=2.1.8",
+  "alembic>=1.20.1",
 ]
 
 [project.optional-dependencies]

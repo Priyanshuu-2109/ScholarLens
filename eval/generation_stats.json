@@ -1,0 +1,34 @@
+{
+  "generated": 182,
+  "heuristic_rejected": {
+    "does not name the paper": 7,
+    "comparison must name both papers": 11,
+    "answer length": 4,
+    "deictic reference": 1
+  },
+  "critic_rejected": 23,
+  "kept": {
+    "text": 60,
+    "figure": 40,
+    "table": 30,
+    "comparison": 20
+  },
+  "targets": {
+    "text": 60,
+    "figure": 40,
+    "table": 30,
+    "comparison": 20
+  },
+  "sampled": {
+    "text": 102,
+    "figure": 68,
+    "table": 51,
+    "comparison": 34
+  },
+  "comparison_topup": {
+    "generated": 40,
+    "heuristic_rejected": 12,
+    "critic_rejected": 19,
+    "added": 9
+  }
+}

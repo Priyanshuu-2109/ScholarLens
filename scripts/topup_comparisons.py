@@ -22,7 +22,9 @@ used = {frozenset(g["paper_id"] for g in it["gold_sources"]) for it in have}
 topics = {pid: m["topic"] for pid, m in corpus_meta(s).items()}
 pairs = [
     p
-    for p in topic_pairs(list(store.units.values()), topics, 60)
+    for p in topic_pairs(
+        list(store.units.values()), topics, 90, seed=int(sys.argv[2]) if len(sys.argv) > 2 else 29
+    )
     if frozenset((p[0].paper_id, p[1].paper_id)) not in used
 ]
 b = DatasetBuilder(

@@ -1,0 +1,68 @@
+{
+  "overall": {
+    "recall@1": 0.71,
+    "recall@3": 0.8633,
+    "recall@5": 0.9067,
+    "recall@10": 0.9333,
+    "mrr": 0.8257,
+    "ndcg@10": 0.8384
+  },
+  "by_modality": {
+    "text": {
+      "recall@1": 0.8,
+      "recall@3": 0.9667,
+      "recall@5": 0.9833,
+      "recall@10": 0.9833,
+      "mrr": 0.8839,
+      "ndcg@10": 0.9094,
+      "n": 60
+    },
+    "table": {
+      "recall@1": 0.5667,
+      "recall@3": 0.8667,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.7283,
+      "ndcg@10": 0.7959,
+      "n": 30
+    },
+    "figure": {
+      "recall@1": 0.95,
+      "recall@3": 0.975,
+      "recall@5": 0.975,
+      "recall@10": 0.975,
+      "mrr": 0.9625,
+      "ndcg@10": 0.9658,
+      "n": 40
+    },
+    "comparison": {
+      "recall@1": 0.175,
+      "recall@3": 0.325,
+      "recall@5": 0.4,
+      "recall@10": 0.6,
+      "mrr": 0.5235,
+      "ndcg@10": 0.4343,
+      "n": 20
+    }
+  },
+  "latency_ms_p50": 1063.9,
+  "label": "ret_hybrid_rerank",
+  "kind": "retrieval",
+  "overrides": {
+    "mode": "hybrid",
+    "rerank": true
+  },
+  "modalities": null,
+  "index": "main",
+  "n": 150,
+  "params": {
+    "overrides": {
+      "mode": "hybrid",
+      "rerank": true
+    },
+    "modalities": null,
+    "index": "main",
+    "question_filter": null,
+    "n_questions": 150
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "overall": {
+    "recall@1": 0.19,
+    "recall@3": 0.4633,
+    "recall@5": 0.5867,
+    "recall@10": 0.74,
+    "mrr": 0.3784,
+    "ndcg@10": 0.4544
+  },
+  "by_modality": {
+    "text": {
+      "recall@1": 0.4333,
+      "recall@3": 0.4333,
+      "recall@5": 0.6167,
+      "recall@10": 0.7833,
+      "mrr": 0.4994,
+      "ndcg@10": 0.5642,
+      "n": 60
+    },
+    "table": {
+      "recall@1": 0.0,
+      "recall@3": 0.5333,
+      "recall@5": 0.5333,
+      "recall@10": 0.8,
+      "mrr": 0.2148,
+      "ndcg@10": 0.3543,
+      "n": 30
+    },
+    "figure": {
+      "recall@1": 0.0,
+      "recall@3": 0.625,
+      "recall@5": 0.775,
+      "recall@10": 0.85,
+      "mrr": 0.3519,
+      "ndcg@10": 0.476,
+      "n": 40
+    },
+    "comparison": {
+      "recall@1": 0.125,
+      "recall@3": 0.125,
+      "recall@5": 0.2,
+      "recall@10": 0.3,
+      "mrr": 0.3139,
+      "ndcg@10": 0.2324,
+      "n": 20
+    }
+  },
+  "latency_ms_p50": 19.9,
+  "label": "ret_dense",
+  "kind": "retrieval",
+  "overrides": {
+    "mode": "dense",
+    "rerank": false
+  },
+  "modalities": null,
+  "index": "main",
+  "n": 150,
+  "params": {
+    "overrides": {
+      "mode": "dense",
+      "rerank": false
+    },
+    "modalities": null,
+    "index": "main",
+    "question_filter": null,
+    "n_questions": 150
+  }
+}

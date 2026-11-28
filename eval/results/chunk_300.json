@@ -1,0 +1,41 @@
+{
+  "overall": {
+    "recall@1": 0.8,
+    "recall@3": 0.9667,
+    "recall@5": 0.9833,
+    "recall@10": 0.9833,
+    "mrr": 0.8839,
+    "ndcg@10": 0.9094
+  },
+  "by_modality": {
+    "text": {
+      "recall@1": 0.8,
+      "recall@3": 0.9667,
+      "recall@5": 0.9833,
+      "recall@10": 0.9833,
+      "mrr": 0.8839,
+      "ndcg@10": 0.9094,
+      "n": 60
+    }
+  },
+  "latency_ms_p50": 1156.6,
+  "label": "chunk_300",
+  "kind": "retrieval",
+  "overrides": {
+    "mode": "hybrid",
+    "rerank": true
+  },
+  "modalities": null,
+  "index": "main",
+  "n": 60,
+  "params": {
+    "overrides": {
+      "mode": "hybrid",
+      "rerank": true
+    },
+    "modalities": null,
+    "index": "main",
+    "question_filter": "text",
+    "n_questions": 60
+  }
+}

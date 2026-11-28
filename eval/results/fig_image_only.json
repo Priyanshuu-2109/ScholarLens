@@ -1,0 +1,45 @@
+{
+  "overall": {
+    "recall@1": 0.6,
+    "recall@3": 0.85,
+    "recall@5": 0.9,
+    "recall@10": 0.925,
+    "mrr": 0.7196,
+    "ndcg@10": 0.7707
+  },
+  "by_modality": {
+    "figure": {
+      "recall@1": 0.6,
+      "recall@3": 0.85,
+      "recall@5": 0.9,
+      "recall@10": 0.925,
+      "mrr": 0.7196,
+      "ndcg@10": 0.7707,
+      "n": 40
+    }
+  },
+  "latency_ms_p50": 18.3,
+  "label": "fig_image_only",
+  "kind": "retrieval",
+  "overrides": {
+    "figure_mode": "image",
+    "rerank": false
+  },
+  "modalities": [
+    "figure"
+  ],
+  "index": "main",
+  "n": 40,
+  "params": {
+    "overrides": {
+      "figure_mode": "image",
+      "rerank": false
+    },
+    "modalities": [
+      "figure"
+    ],
+    "index": "main",
+    "question_filter": "figure",
+    "n_questions": 40
+  }
+}

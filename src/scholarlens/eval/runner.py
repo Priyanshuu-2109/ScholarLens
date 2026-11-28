@@ -267,10 +267,25 @@ def log_mlflow(s: Settings, summary: dict[str, Any], params: dict[str, Any], art
         log.warning("mlflow not installed; skipping")
         return
     uri = s.eval.mlflow_tracking_uri
-    if uri.startswith("file:./"):
-        uri = "file:" + str(s.root / uri[len("file:./") :])
-    mlflow.set_tracking_uri(uri)
-    mlflow.set_experiment(s.eval.experiment)
+    if uri.startswith("sqlite:///") and not uri.startswith("sqlite:////"):
+        db = s.root / uri[len("sqlite:///") :]
+        db.parent.mkdir(parents=True, exist_ok=True)
+        uri = f"sqlite:///{db}"
+    try:
+        mlflow.set_tracking_uri(uri)
+        if mlflow.get_experiment_by_name(s.eval.experiment) is None:
+            mlflow.create_experiment(
+                s.eval.experiment, artifact_location=(s.root / "mlruns" / "artifacts").as_uri()
+            )
+        mlflow.set_experiment(s.eval.experiment)
+        _log_run(mlflow, s, summary, params, artifacts)
+    except Exception as e:  # tracking must never abort an evaluation
+        log.warning("MLflow logging failed: %s", e)
+
+
+def _log_run(
+    mlflow: Any, s: Settings, summary: dict[str, Any], params: dict[str, Any], artifacts: list[Path]
+) -> None:
     with mlflow.start_run(run_name=summary["label"]):
         mlflow.set_tags(
             {
