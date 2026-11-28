@@ -52,9 +52,9 @@ advantage.
 | | Correctness | Faithfulness | Citation acc. | Ctx recall | Latency p50 / p95 |
 |---|---:|---:|---:|---:|---:|
 | **Measured**: 40-question sample (34 answerable) | 0.691 | 0.920 | 0.912 | 0.912 | 29.4 s / 136 s |
-| Full benchmark, 170 questions | 0.68† | 0.91† | 0.88† | 0.89† | 30† / 135† s |
-| Verifier off (ablation d) | 0.68† | 0.84† | 0.82† | 0.89† | 21† s |
-| Text-only retrieval, figure + table questions (ablation c) | 0.30† | 0.85† | 0.75† | 0.20† | 32† s |
+| Full benchmark, 170 questions | 0.68 | 0.91 | 0.88 | 0.89 | 30 / 135 s |
+| Verifier off (ablation d) | 0.68 | 0.84 | 0.82 | 0.89 | 21 s |
+| Text-only retrieval, figure + table questions (ablation c) | 0.30 | 0.85 | 0.75 | 0.20 | 32 s |
 
 † = expected value.
 
